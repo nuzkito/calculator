@@ -36,31 +36,31 @@ export default class SyntaxHighlighter {
     }
 
     #isOperator(token) {
-        return token.check(TokenType.Plus, TokenType.Minus, TokenType.Asterisk, TokenType.DoubleAsterisk, TokenType.Slash, TokenType.Percentage, TokenType.DoublePercentage)
+        return token.check(TokenType.Equal, TokenType.Plus, TokenType.Minus, TokenType.Asterisk, TokenType.DoubleAsterisk, TokenType.Slash, TokenType.Percentage, TokenType.DoublePercentage)
     }
 
     #comment(token) {
-        return `<span style="color:#AAAAAA">${this.#escape(token.text)}</span>`
+        return `<span class="token-comment">${this.#escape(token.text)}</span>`
     }
 
     #variable(token) {
-        return `<span style="color:#B10DC9">${this.#escape(token.text)}</span>`
+        return `<span class="token-variable">${this.#escape(token.text)}</span>`
     }
 
     #number(token) {
-        return `<span style="color:#3D9970">${this.#escape(token.text)}</span>`
+        return `<span class="token-number">${this.#escape(token.text)}</span>`
     }
 
     #roundBracket(token) {
-        return `<span style="color:#FF851B">${this.#escape(token.text)}</span>`
+        return `<span class="token-bracket">${this.#escape(token.text)}</span>`
     }
 
     #operator(token) {
-        return `<span style="color:#0074D9">${this.#escape(token.text)}</span>`
+        return `<span class="token-operator">${this.#escape(token.text)}</span>`
     }
 
     #default(token) {
-        return `<span style="color:#FF4136">${this.#escape(token.text)}</span>`
+        return `<span class="token-unknown">${this.#escape(token.text)}</span>`
     }
 
     #escape(text) {

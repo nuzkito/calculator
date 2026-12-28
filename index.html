@@ -9,7 +9,9 @@
     <script type="module" src="index.js" defer></script>
 </head>
 <body>
-    <textarea class="editor" id="input" autofocus spellcheck="false">
+    <main class="sheet">
+        <div class="lines">
+            <textarea class="editor" id="input" aria-label="Calculations" autofocus spellcheck="false">
 # This editor can perform arithmetic operations
 (-40 + 25) * 8
 2**8 - 2
@@ -26,10 +28,13 @@ minutes * secondsPerMinute
 # Without a space after it, the minus sign is part of the number
 -10 + 2
 
-# Input is saved in local storage, so you can reload without lose changes</textarea>
-    <div class="line-results" id="results"></div>
-    <div class="total-text">Total:</div>
-    <div class="total-result" id="total"></div>
-    <div class="syntax-highlighted" id="syntax-highlighted"></div>
+# Input is saved in local storage, so you can reload without losing changes</textarea>
+            <div class="rows" id="rows"></div>
+        </div>
+        <div class="total">
+            <span class="total-text">Total</span>
+            <span class="total-result" id="total"></span>
+        </div>
+    </main>
 </body>
 </html>
