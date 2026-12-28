@@ -116,19 +116,9 @@ export default class Parser {
     }
 
     #term() {
-        let node = this.#exponent()
-
-        while (this.#match(TokenType.Asterisk, TokenType.Slash)) {
-            node = new BinaryOperation(node, new Operator(this.#previous), this.#exponent())
-        }
-
-        return node
-    }
-
-    #exponent() {
         let node = this.#unary()
 
-        while (this.#match(TokenType.DoubleAsterisk)) {
+        while (this.#match(TokenType.Asterisk, TokenType.Slash)) {
             node = new BinaryOperation(node, new Operator(this.#previous), this.#unary())
         }
 
@@ -137,10 +127,21 @@ export default class Parser {
 
     #unary() {
         if (this.#match(TokenType.Plus, TokenType.Minus)) {
-            return new UnaryOperation(new Operator(this.#previous), this.#primary())
+            return new UnaryOperation(new Operator(this.#previous), this.#exponent())
         }
 
-        return this.#primary()
+        return this.#exponent()
+    }
+
+    #exponent() {
+        const node = this.#primary()
+
+        if (this.#match(TokenType.DoubleAsterisk)) {
+            // The right side goes back through #unary, so 2**3**2 is 2**(3**2) and 2**-1 is allowed.
+            return new BinaryOperation(node, new Operator(this.#previous), this.#unary())
+        }
+
+        return node
     }
 
     #primary() {
