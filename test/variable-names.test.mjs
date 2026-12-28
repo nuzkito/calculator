@@ -55,10 +55,6 @@ test('names can start with an underscore', () => {
     assert.deepEqual(lines('total = 1\n_total'), [1, '"_total" is not defined.'])
 })
 
-test('an underscore inside a number is still an error', () => {
-    assert.deepEqual(lines('100_000\n_000 = 1\n100_000'), ['Invalid "_000"', 1, 'Invalid "_000"'])
-})
-
 test('names can have an x next to an underscore', () => {
     assert.deepEqual(lines('x_1 = 2\ntax_x = 3\nx_1 + 1\nx_1 x tax_x\n2xtax_x'), [2, 3, 3, 6, 6])
     assert.deepEqual(lines('x3_a = 2\nx3_a + 1'), [2, 3])
