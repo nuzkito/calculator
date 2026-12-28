@@ -29,7 +29,7 @@ test('% is a plain number in sums', () => {
 })
 
 test('% binds tighter than ** and the sign', () => {
-    assert.deepEqual(lines('4 ** 50%\n-10%'), [2, -0.1])
+    assert.deepEqual(lines('4 ** 50%\nx = -10%'), [2, -0.1])
 })
 
 test('% works with variables', () => {

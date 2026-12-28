@@ -3,6 +3,7 @@ import Assignement from './Tree/Assignement.js'
 import BinaryOperation from './Tree/BinaryOperation.js'
 import EmptyStatement from './Tree/EmptyStatement.js'
 import InvalidStatement from './Tree/InvalidStatement.js'
+import LineOperation from './Tree/LineOperation.js'
 import NumericValue from './Tree/NumericValue.js'
 import Operator from './Tree/Operator.js'
 import Percentage from './Tree/Percentage.js'
@@ -89,7 +90,10 @@ export default class Parser {
             this.#advance()
             node = new Assignement(variable, new Operator(this.#previous), this.#expression())
             this.#addSymbol(variable.token.text)
-        } else if (this.#check(TokenType.Variable, TokenType.Number, TokenType.Plus, TokenType.Minus, TokenType.LeftRoundBracket, TokenType.RightRoundBracket)) {
+        } else if (this.#match(TokenType.Plus, TokenType.Minus, TokenType.Asterisk, TokenType.Slash, TokenType.DoublePercentage, TokenType.DoubleAsterisk)) {
+            // A leading operator applies the whole line to the total, so "- 4-1" subtracts 3.
+            node = new LineOperation(new Operator(this.#previous), this.#expression())
+        } else if (this.#check(TokenType.Variable, TokenType.Number, TokenType.LeftRoundBracket, TokenType.RightRoundBracket)) {
             node = this.#expression()
         }
 

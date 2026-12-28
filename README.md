@@ -6,4 +6,16 @@ Input is saved in local storage, so it can be reloaded without losing changes.
 
 `%%` gives the remainder of a division, so `10 %% 3` is `1`.
 
+Each line is added to the total. Start a line with an operator (`+`, `-`, `*`, `/`, `%%` or `**`) to apply the whole line to the total with that operator instead:
+
+```
+2+3     |   5
+(-1)**2 | + 1
+/ 4-1   | / 3
+--------------
+   Total:   2
+```
+
+Lines run from top to bottom, starting from 0. A leading `-` subtracts the whole line, so `-3 + 5` subtracts 8. To start with a negative number, use parentheses: `(-3) + 5`.
+
 Run the tests with `node --test` (Node.js 22.7 or later).

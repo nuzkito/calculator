@@ -9,7 +9,12 @@ function calculate(source) {
     const interpreter = new Interpreter(parser)
     const results = interpreter.execute()
 
-    document.querySelector('#results').innerHTML = results.joinMap(result => `<div class="result">${result}</div>`)
+    document.querySelector('#results').innerHTML = results.joinMap((result, operator) => {
+        // Errors and empty lines have no operator column.
+        const column = typeof result === 'number' ? `<span class="result-operator">${operator}</span>` : ''
+
+        return `<div class="result">${column}${result}</div>`
+    })
     document.querySelector('#total').innerHTML = results.total()
 }
 
