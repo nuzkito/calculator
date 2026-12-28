@@ -52,9 +52,7 @@ export default class Lexer {
         if (this.#isDigit(this.#current)) {
             const startPosition = this.#position
 
-            while (this.#isDigit(this.#peek())) {
-                this.#advance()
-            }
+            this.#advanceDigits()
 
             if (this.#peek() === '.') {
                 this.#advance()
@@ -63,9 +61,7 @@ export default class Lexer {
                     return Token.number(this.#source.substring(startPosition, this.#position))
                 }
 
-                while (this.#isDigit(this.#peek())) {
-                    this.#advance()
-                }
+                this.#advanceDigits()
             }
 
             this.#advance()
@@ -138,6 +134,15 @@ export default class Lexer {
             this.#current = '\0'
         } else {
             this.#current = this.#source[this.#position]
+        }
+    }
+
+    // Stops at the last digit of the group. Spaces are only part of the number between two digits.
+    #advanceDigits() {
+        const [digits] = this.#source.slice(this.#position + 1).match(/^(?: *[0-9])*/)
+
+        for (let i = 0; i < digits.length; i += 1) {
+            this.#advance()
         }
     }
 
