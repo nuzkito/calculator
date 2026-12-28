@@ -48,7 +48,7 @@ export default class Interpreter {
     }
 
     #evaluateAssignement(node) {
-        return this.#variables[node.variable.token.text] = this.#evaluateExpression(node.expression)
+        return this.#variables[node.variable.name()] = this.#evaluateExpression(node.expression)
     }
 
     #evaluateExpression(node) {
@@ -74,7 +74,7 @@ export default class Interpreter {
     }
 
     #evaluateVariable(node) {
-        return this.#variables[node.token.text]
+        return this.#variables[node.name()]
     }
 
     #evaluateBinaryOperation(node) {

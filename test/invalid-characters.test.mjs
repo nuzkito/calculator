@@ -35,3 +35,7 @@ test('emojis are a single character', () => {
     new Interpreter(new Parser(new Lexer('😀\n2').tokens())).execute().joinMap(value => values.push(value))
     assert.deepEqual(values, ['Invalid "😀"', 2])
 })
+
+test('accented letters are not marked', () => {
+    assert.deepEqual(invalidCharacters('año = 2\nñ @ á'), ['@'])
+})

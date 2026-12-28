@@ -81,19 +81,15 @@ export default class Lexer {
             return Token.asterisk(this.#previous)
         }
 
-        if (this.#isAlphabetic(this.#current)) {
-            const startPosition = this.#position
+        const name = this.#nameAt(this.#position)
 
-            while (this.#isAlphanumeric(this.#peek())) {
+        if (name !== '') {
+            for (let i = 0; i < name.length; i += 1) {
                 this.#advance()
             }
 
-            this.#advance()
-
-            const name = this.#source.substring(startPosition, this.#position)
-
             if (this.#isLineStart() && this.#isFollowedByEqual(this.#position)) {
-                this.#names.add(name)
+                this.#names.add(name.normalize('NFC'))
             }
 
             return Token.variable(name)
@@ -149,10 +145,10 @@ export default class Lexer {
         }
 
         // A line can start with "x 3" or "x3", unless that is the name of a variable.
-        const [name] = this.#source.slice(this.#position).match(/^[A-Za-z0-9]+/)
+        const name = this.#nameAt(this.#position)
 
         return /^x([0-9]|$)/.test(name)
-            && !this.#names.has(name)
+            && !this.#names.has(name.normalize('NFC'))
             && !this.#isFollowedByEqual(this.#position + name.length)
     }
 
@@ -216,11 +212,10 @@ export default class Lexer {
         return char >= '0' && char <= '9'
     }
 
-    #isAlphabetic(char) {
-        return (char >= 'A' && char <= 'Z') || (char >= 'a' && char <= 'z');
-    }
+    // An accented letter can be a single character, or a plain letter followed by combining marks.
+    #nameAt(position) {
+        const [name] = this.#source.slice(position).match(/^(?:\p{Script=Latin}\p{M}*[0-9]*)*/u)
 
-    #isAlphanumeric(char) {
-        return this.#isDigit(char) || this.#isAlphabetic(char);
+        return name
     }
 }
