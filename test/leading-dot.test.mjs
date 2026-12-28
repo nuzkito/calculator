@@ -24,6 +24,10 @@ test('numbers that start with a dot work in operations', () => {
     assert.deepEqual(lines('1+.5\n-.5\n- .5\n2*.5\n(.5)\n.5**2\n.5%\nx = .5\nx / .5'), [1.5, -0.5, 0.5, 1, 0.5, 0.25, 0.005, 0.5, 1])
 })
 
+test('x multiplies numbers that start with a dot', () => {
+    assert.deepEqual(lines('2x.5\n.5 x .5\nx.5\nx .5'), [1, 0.25, 0.5, 0.5])
+})
+
 test('a dot without digits after it is still an error', () => {
     assert.deepEqual(lines('10.\n10 .\n10 . + 5\n10 .\n5'), ['Invalid "."', 'Invalid "."', 'Invalid "."', 'Invalid "."', 5])
     assert.equal(typeof lines('.')[0], 'string')

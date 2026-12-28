@@ -325,4 +325,9 @@ body {
 .digit-space::before { content: "_"; position: absolute; left: 0; }
 .token-bracket { color: var(--text-bracket); }
 .token-operator { color: var(--text-operator); }
-.token-unknown { color: var(--text-error); }
+.token-unknown {
+    color: var(--text-error);
+    text-decoration: underline wavy;
+    /* Keeps the line whole under characters that reach below the baseline, such as commas. */
+    text-decoration-skip-ink: none;
+}

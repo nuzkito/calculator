@@ -6,6 +6,8 @@ export default class Lexer {
     #previous = ''
     #current = ''
     #position = -1
+    #names = new Set()
+    #lastToken // Whitespace doesn't count.
 
     constructor(source) {
         this.#source = source + '\n'
@@ -18,6 +20,10 @@ export default class Lexer {
 
         do {
             tokens.push(token = this.#token())
+
+            if (!token.check(TokenType.Whitespace)) {
+                this.#lastToken = token
+            }
         } while (!token.check(TokenType.EndOfFile));
 
         return tokens
@@ -59,16 +65,24 @@ export default class Lexer {
             return Token.number(number)
         }
 
-        if (this.#isAlphabetic(this.#current)) {
-            const startPosition = this.#position
+        if (this.#isMultiplicationSign()) {
+            this.#advance()
 
-            while (this.#isAlphanumeric(this.#peek())) {
+            return Token.asterisk(this.#previous)
+        }
+
+        const name = this.#nameAt(this.#position)
+
+        if (name !== '') {
+            for (let i = 0; i < name.length; i += 1) {
                 this.#advance()
             }
 
-            this.#advance()
+            if (this.#isLineStart() && this.#isFollowedByEqual(this.#position)) {
+                this.#names.add(name.normalize('NFC'))
+            }
 
-            return Token.variable(this.#source.substring(startPosition, this.#position))
+            return Token.variable(name)
         }
 
         if (this.#match(' ', '\t', '\r')) {
@@ -91,9 +105,49 @@ export default class Lexer {
             return Token.comment(this.#source.substring(startPosition, this.#position))
         }
 
-        this.#advance()
+        return this.#unknown()
+    }
 
-        return Token.unknown(this.#previous)
+    #unknown() {
+        // Characters such as emojis take two positions in the string. Splitting them would break the character.
+        const text = String.fromCodePoint(this.#source.codePointAt(this.#position))
+
+        for (let i = 0; i < text.length; i += 1) {
+            this.#advance()
+        }
+
+        return Token.unknown(text)
+    }
+
+    // An "x" is a multiplication where an operator can go, and part of a name anywhere else.
+    #isMultiplicationSign() {
+        if (!this.#check('x')) {
+            return false
+        }
+
+        // Two values can't go together, so there is no need for a space after it: "2x3" or "2xprice".
+        if (this.#lastToken?.check(TokenType.Number, TokenType.Variable, TokenType.Percentage, TokenType.RightRoundBracket)) {
+            return true
+        }
+
+        if (!this.#isLineStart()) {
+            return false
+        }
+
+        // A line can start with "x 3" or "x3", unless that is the name of a variable.
+        const name = this.#nameAt(this.#position)
+
+        return /^x([0-9]|$)/.test(name)
+            && !this.#names.has(name.normalize('NFC'))
+            && !this.#isFollowedByEqual(this.#position + name.length)
+    }
+
+    #isLineStart() {
+        return this.#lastToken === undefined || this.#lastToken.check(TokenType.Newline)
+    }
+
+    #isFollowedByEqual(position) {
+        return /^[ \t\r]*=/.test(this.#source.slice(position))
     }
 
     #match(...chars) {
@@ -135,23 +189,10 @@ export default class Lexer {
         return number
     }
 
-    #peek() {
-        if (this.#position + 1 >= this.#source.length) {
-            return '\0'
-        }
+    // An accented letter can be a single character, or a plain letter followed by combining marks.
+    #nameAt(position) {
+        const [name] = this.#source.slice(position).match(/^(?:\p{Script=Latin}\p{M}*[0-9]*)*/u)
 
-        return this.#source[this.#position + 1]
-    }
-
-    #isDigit(char) {
-        return char >= '0' && char <= '9'
-    }
-
-    #isAlphabetic(char) {
-        return (char >= 'A' && char <= 'Z') || (char >= 'a' && char <= 'z');
-    }
-
-    #isAlphanumeric(char) {
-        return this.#isDigit(char) || this.#isAlphabetic(char);
+        return name
     }
 }
