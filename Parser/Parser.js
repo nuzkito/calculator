@@ -119,7 +119,7 @@ export default class Parser {
     #term() {
         let node = this.#exponent()
 
-        while (this.#match(TokenType.Asterisk, TokenType.Slash)) {
+        while (this.#match(TokenType.Asterisk, TokenType.Slash, TokenType.DoublePercentage)) {
             node = new BinaryOperation(node, new Operator(this.#previous), this.#exponent())
         }
 

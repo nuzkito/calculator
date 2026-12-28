@@ -88,6 +88,10 @@ export default class Interpreter {
             return leftOperandValue / rightOperandValue
         }
 
+        if (node.operator.token.kind === TokenType.DoublePercentage) {
+            return leftOperandValue % rightOperandValue
+        }
+
         if (node.operator.token.kind === TokenType.DoubleAsterisk) {
             return leftOperandValue ** rightOperandValue
         }

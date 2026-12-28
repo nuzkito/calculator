@@ -36,7 +36,7 @@ export default class SyntaxHighlighter {
     }
 
     #isOperator(token) {
-        return token.check(TokenType.Plus, TokenType.Minus, TokenType.Asterisk, TokenType.DoubleAsterisk, TokenType.Slash, TokenType.Percentage)
+        return token.check(TokenType.Plus, TokenType.Minus, TokenType.Asterisk, TokenType.DoubleAsterisk, TokenType.Slash, TokenType.Percentage, TokenType.DoublePercentage)
     }
 
     #comment(token) {
