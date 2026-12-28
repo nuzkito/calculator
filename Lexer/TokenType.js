@@ -12,6 +12,7 @@ export default Object.freeze({
     Slash: Symbol('/'),
     DoubleAsterisk: Symbol('**'),
     Percentage: Symbol('%'),
+    DoublePercentage: Symbol('%%'),
     LeftRoundBracket: Symbol('('),
     RightRoundBracket: Symbol(')'),
     Unknown: Symbol('unknown'),
