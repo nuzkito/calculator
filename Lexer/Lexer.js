@@ -69,16 +69,14 @@ export default class Lexer {
             return Token.number(this.#source.substring(startPosition, this.#position))
         }
 
-        if (this.#isAlphabetic(this.#current)) {
-            const startPosition = this.#position
+        const name = this.#nameAt(this.#position)
 
-            while (this.#isAlphanumeric(this.#peek())) {
+        if (name !== '') {
+            for (let i = 0; i < name.length; i += 1) {
                 this.#advance()
             }
 
-            this.#advance()
-
-            return Token.variable(this.#source.substring(startPosition, this.#position))
+            return Token.variable(name)
         }
 
         if (this.#match(' ', '\t', '\r')) {
@@ -158,11 +156,10 @@ export default class Lexer {
         return char >= '0' && char <= '9'
     }
 
-    #isAlphabetic(char) {
-        return (char >= 'A' && char <= 'Z') || (char >= 'a' && char <= 'z');
-    }
+    // An accented letter can be a single character, or a plain letter followed by combining marks.
+    #nameAt(position) {
+        const [name] = this.#source.slice(position).match(/^(?:\p{Script=Latin}\p{M}*[0-9]*)*/u)
 
-    #isAlphanumeric(char) {
-        return this.#isDigit(char) || this.#isAlphabetic(char);
+        return name
     }
 }

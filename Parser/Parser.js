@@ -91,7 +91,7 @@ export default class Parser {
             this.#advance()
             this.#advance()
             node = new Assignement(variable, new Operator(this.#previous), this.#expression())
-            this.#addSymbol(variable.token.text)
+            this.#addSymbol(variable.name())
         } else if (this.#isLineOperator()) {
             // A leading operator applies the whole line to the total, so "- 4-1" subtracts 3.
             this.#advance()
@@ -190,8 +190,10 @@ export default class Parser {
             this.#error(`Unexpected ${this.#current.text} after ${this.#previous.text}`)
         }
 
-        if (this.#symbols.includes(this.#previous.text)) {
-            return new Variable(this.#previous)
+        const variable = new Variable(this.#previous)
+
+        if (this.#symbols.includes(variable.name())) {
+            return variable
         }
 
         this.#error(`"${this.#previous.text}" is not defined.`)
