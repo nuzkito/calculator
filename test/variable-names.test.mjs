@@ -24,6 +24,8 @@ test('names can have accented letters', () => {
 
 test('names can have an x next to accented letters', () => {
     assert.deepEqual(lines('añox = 2\nxñ = 3\nañox * xñ'), [2, 3, 6])
+    assert.deepEqual(lines('añox = 2\nxñ = 3\nxñ + 1\nañox x xñ'), [2, 3, 4, 6])
+    assert.deepEqual(lines(`${'x3ñ'.normalize('NFD')} = 2\n${'x3ñ'.normalize('NFC')} + 1`), [2, 3])
 })
 
 test('a letter with and without an accent are different names', () => {
