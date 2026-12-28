@@ -40,26 +40,33 @@ export default class SyntaxHighlighter {
     }
 
     #comment(token) {
-        return `<span style="color:#AAAAAA">${token.text}</span>`
+        return `<span style="color:#AAAAAA">${this.#escape(token.text)}</span>`
     }
 
     #variable(token) {
-        return `<span style="color:#B10DC9">${token.text}</span>`
+        return `<span style="color:#B10DC9">${this.#escape(token.text)}</span>`
     }
 
     #number(token) {
-        return `<span style="color:#3D9970">${token.text}</span>`
+        return `<span style="color:#3D9970">${this.#escape(token.text)}</span>`
     }
 
     #roundBracket(token) {
-        return `<span style="color:#FF851B">${token.text}</span>`
+        return `<span style="color:#FF851B">${this.#escape(token.text)}</span>`
     }
 
     #operator(token) {
-        return `<span style="color:#0074D9">${token.text}</span>`
+        return `<span style="color:#0074D9">${this.#escape(token.text)}</span>`
     }
 
     #default(token) {
-        return `<span style="color:#FF4136">${token.text}</span>`
+        return `<span style="color:#FF4136">${this.#escape(token.text)}</span>`
+    }
+
+    #escape(text) {
+        return text
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
     }
 }
