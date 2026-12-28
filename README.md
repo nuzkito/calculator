@@ -2,6 +2,8 @@ This editor can perform arithmetic operations. Also support variables.
 
 Input is saved in local storage, so it can be reloaded without losing changes.
 
+Variable names have letters and digits, and start with a letter. Any letter of the Latin alphabet is valid, including accented ones such as `ñ`, `á` or `ü`.
+
 Numbers can have spaces between their digits to make them easier to read, so `100 000` is `100000` and `1 234.567 8` is `1234.5678`. The editor shows those spaces as `_`, but the text keeps the spaces.
 
 `x` multiplies, the same as `*`, so `2 x 3` and `2x3` are `6`, and a line can start with it. Names can still contain an `x`, and a variable can be called `x`: after a value it is always the multiplication (`x x 2` is `x * 2`), and at the start of a line it is the variable once it has a value.
