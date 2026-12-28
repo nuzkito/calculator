@@ -1,74 +1,205 @@
 :root {
     --font-size: 1rem;
-    --line-height: calc(var(--font-size) * 1.7);
-    --operator-width: 3ch;
+    --line-height: calc(var(--font-size) * 1.75);
+    --gutter: clamp(0.75rem, 3vw, 1.5rem);
+    --page-margin: clamp(0.75rem, 8vh, 5rem);
+    --total-height: 4rem;
+
+    /* Every text color keeps a contrast of at least 4.5:1 on the surfaces it is used on. */
+    --page: #e9edf2;
+    --surface: #ffffff;
+    --surface-results: #f5f7fa;
+    --rule: #e6eaf0;
+    --border: #c3cbd6;
+    --focus: #0059a8;
+    --text: #17202b;
+    --text-comment: #5a6472;
+    --text-variable: #8a0aa0;
+    --text-number: #0b6647;
+    --text-bracket: #944600;
+    --text-operator: #0059a8;
+    --text-error: #b3261e;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    /* Keeps the line being edited clear of the sticky total. */
+    scroll-padding-bottom: calc(var(--total-height) + var(--line-height));
 }
 
 body {
-    background-color: hsl(0, 0%, 98%);
-    background-size: 100% var(--line-height);
-    font-family: monospace;
-    line-height: var(--line-height);
-    display: grid;
-    grid-template-columns: 1fr minmax(12em, min-content);
-    grid-template-rows: auto;
-    margin: 0.1rem;
-    padding: var(--line-height);
+    margin: 0;
+    padding: var(--page-margin) clamp(0.75rem, 4vw, 3rem);
+    background-color: var(--page);
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
     font-size: var(--font-size);
+    line-height: var(--line-height);
 }
 
-.editor, .syntax-highlighted {
-    grid-column: 1;
-    grid-row: 1;
-    border: 0;
-    margin: 0;
-    font-size: var(--font-size);
+.sheet {
+    display: flex;
+    flex-direction: column;
+    max-width: 60rem;
+    min-height: calc(100vh - 2 * var(--page-margin));
+    min-height: calc(100dvh - 2 * var(--page-margin));
+    margin: 0 auto;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    box-shadow: 0 0.5rem 2rem rgb(23 32 43 / 8%);
+}
+
+.sheet:focus-within {
+    border-color: var(--focus);
+}
+
+.lines {
+    position: relative;
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(42%);
+    align-content: start;
+    padding: 0.75rem 0;
+}
+
+/* Tints the results column down to the total, even below the last line. */
+.lines::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    grid-column: 2 / 3;
+    background-color: var(--surface-results);
+    border-left: 1px solid var(--border);
+    border-top-right-radius: 0.75rem;
+}
+
+.rows {
+    display: contents;
+}
+
+/* The transparent editor lies exactly over the highlighted lines, so both must wrap the same way. */
+.editor, .line {
+    padding-inline: var(--gutter);
+    font: inherit;
+    letter-spacing: inherit;
     text-align: left;
-    line-height: inherit;
-    padding: calc(var(--font-size) * 3 / 5) calc(var(--font-size));
-    min-height: calc(var(--line-height) * 8);
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    tab-size: 4;
 }
 
 .editor {
+    position: absolute;
+    inset: 0;
+    grid-column: 1 / 2;
     z-index: 1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding-block: 0.75rem;
+    border: 0;
+    border-radius: 0;
     background-color: transparent;
-    resize: none;
     color: transparent;
-    caret-color: black;
+    caret-color: var(--text);
     outline: none;
     overflow: hidden;
+    resize: none;
 }
 
-.syntax-highlighted {
-    z-index: 0;
-    background-color: white;
-    font-family: monospace;
-    white-space: pre-wrap;
-    border-radius: .4em;
-    box-shadow: 0 0 5px hsl(0, 0%, 85%);
+.editor::selection {
+    background-color: rgb(0 89 168 / 22%);
+    color: transparent;
 }
 
-.line-results {
-    padding: calc(var(--font-size) / 2);
+.line, .result {
+    position: relative;
+    min-height: var(--line-height);
+    box-shadow: inset 0 -1px var(--rule);
+}
+
+.line {
+    grid-column: 1;
 }
 
 .result {
-    height: var(--line-height);
+    grid-column: 2;
+    display: flex;
+    justify-content: space-between;
+    gap: 1ch;
+    min-width: 9rem;
+    padding-inline: var(--gutter);
+    /* A result taller than its line would push the lines below away from the editor's text, so long ones scroll. */
     white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
 }
 
 .result-operator {
-    display: inline-block;
-    width: var(--operator-width);
-    color: #0074D9;
+    flex: none;
+    min-width: 2ch;
+    color: var(--text-operator);
+}
+
+.result-value {
+    font-weight: 600;
+}
+
+.result-message {
+    color: var(--text-error);
+}
+
+@media (max-width: 40rem) {
+    :root {
+        --page-margin: 0.75rem;
+    }
+
+    .lines {
+        grid-template-columns: minmax(0, 1fr) fit-content(70%);
+    }
+
+    .result {
+        min-width: 7rem;
+        gap: 0;
+        font-size: 0.875rem;
+    }
+}
+
+.total {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1rem;
+    min-height: var(--total-height);
+    padding: 0.75rem var(--gutter);
+    background-color: var(--surface);
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 0.75rem 0.75rem;
 }
 
 .total-text {
-    text-align: right;
-    padding: calc(var(--font-size) / 2) 0;
+    font-weight: 600;
 }
 
 .total-result {
-    padding: calc(var(--font-size) / 2);
-    padding-left: calc(var(--font-size) / 2 + var(--operator-width));
+    min-width: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: right;
+    overflow-wrap: anywhere;
 }
+
+.token-comment { color: var(--text-comment); }
+.token-variable { color: var(--text-variable); }
+.token-number { color: var(--text-number); }
+.token-bracket { color: var(--text-bracket); }
+.token-operator { color: var(--text-operator); }
+.token-unknown { color: var(--text-error); }
