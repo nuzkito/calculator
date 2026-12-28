@@ -1,12 +1,13 @@
-import TokenType from '../Lexer/TokenType.js'
 import Assignement from '../Parser/Tree/Assignement.js'
 import BinaryOperation from '../Parser/Tree/BinaryOperation.js'
 import EmptyStatement from '../Parser/Tree/EmptyStatement.js'
 import InvalidStatement from '../Parser/Tree/InvalidStatement.js'
+import LineOperation from '../Parser/Tree/LineOperation.js'
 import NumericValue from '../Parser/Tree/NumericValue.js'
 import Percentage from '../Parser/Tree/Percentage.js'
 import UnaryOperation from '../Parser/Tree/UnaryOperation.js'
 import Variable from '../Parser/Tree/Variable.js'
+import operate from './operate.js'
 import Results from './Results.js'
 
 export default class Interpreter {
@@ -19,7 +20,15 @@ export default class Interpreter {
     execute() {
         const tree = this.parser.parse()
 
-        return new Results(tree.map(node => this.#evaluateStatement(node)))
+        return new Results(tree.map(node => this.#evaluateLine(node)))
+    }
+
+    #evaluateLine(node) {
+        if (node instanceof LineOperation) {
+            return { value: this.#evaluateExpression(node.expression), operator: node.operator.token }
+        }
+
+        return { value: this.#evaluateStatement(node) }
     }
 
     #evaluateStatement(node) {
@@ -72,29 +81,7 @@ export default class Interpreter {
         const leftOperandValue = this.#evaluateExpression(node.leftOperand)
         const rightOperandValue = this.#evaluateExpression(node.rightOperand)
 
-        if (node.operator.token.kind === TokenType.Plus) {
-            return leftOperandValue + rightOperandValue
-        }
-
-        if (node.operator.token.kind === TokenType.Minus) {
-            return leftOperandValue - rightOperandValue
-        }
-
-        if (node.operator.token.kind === TokenType.Asterisk) {
-            return leftOperandValue * rightOperandValue
-        }
-
-        if (node.operator.token.kind === TokenType.Slash) {
-            return leftOperandValue / rightOperandValue
-        }
-
-        if (node.operator.token.kind === TokenType.DoublePercentage) {
-            return leftOperandValue % rightOperandValue
-        }
-
-        if (node.operator.token.kind === TokenType.DoubleAsterisk) {
-            return leftOperandValue ** rightOperandValue
-        }
+        return operate(node.operator.token.kind, leftOperandValue, rightOperandValue)
     }
 
     #evaluateUnaryOperation(node) {

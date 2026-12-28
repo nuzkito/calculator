@@ -1,6 +1,7 @@
 :root {
     --font-size: 1rem;
     --line-height: calc(var(--font-size) * 1.7);
+    --operator-width: 3ch;
 }
 
 body {
@@ -56,6 +57,12 @@ body {
     white-space: nowrap;
 }
 
+.result-operator {
+    display: inline-block;
+    width: var(--operator-width);
+    color: #0074D9;
+}
+
 .total-text {
     text-align: right;
     padding: calc(var(--font-size) / 2) 0;
@@ -63,4 +70,5 @@ body {
 
 .total-result {
     padding: calc(var(--font-size) / 2);
+    padding-left: calc(var(--font-size) / 2 + var(--operator-width));
 }
