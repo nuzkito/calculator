@@ -36,6 +36,18 @@ test.describe('powers', () => testCases([
     ['3 * -2**2', -12],
 ]))
 
+test.describe('powers with percentages and remainders', () => testCases([
+    ['4**50%', 2],
+    ['4**-50%', 0.5],
+    ['50%**2', 0.25],
+    ['-50%**2', -0.25],
+    ['(-50%)**2', 0.25],
+    ['2**3**200%', 512],
+    ['10 %% 2**3', 2],
+    ['2**3**2 %% 10', 2],
+    ['-2**2 %% 3', -1],
+]))
+
 test.describe('basic arithmetic', () => testCases([
     ['1 + 2', 3],
     ['5 - 7', -2],

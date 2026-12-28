@@ -5,6 +5,7 @@ import EmptyStatement from './Tree/EmptyStatement.js'
 import InvalidStatement from './Tree/InvalidStatement.js'
 import NumericValue from './Tree/NumericValue.js'
 import Operator from './Tree/Operator.js'
+import Percentage from './Tree/Percentage.js'
 import UnaryOperation from './Tree/UnaryOperation.js'
 import Variable from './Tree/Variable.js'
 
@@ -118,7 +119,7 @@ export default class Parser {
     #term() {
         let node = this.#unary()
 
-        while (this.#match(TokenType.Asterisk, TokenType.Slash)) {
+        while (this.#match(TokenType.Asterisk, TokenType.Slash, TokenType.DoublePercentage)) {
             node = new BinaryOperation(node, new Operator(this.#previous), this.#unary())
         }
 
@@ -134,11 +135,21 @@ export default class Parser {
     }
 
     #exponent() {
-        const node = this.#primary()
+        const node = this.#percentage()
 
         if (this.#match(TokenType.DoubleAsterisk)) {
             // The right side goes back through #unary, so 2**3**2 is 2**(3**2) and 2**-1 is allowed.
             return new BinaryOperation(node, new Operator(this.#previous), this.#unary())
+        }
+
+        return node
+    }
+
+    #percentage() {
+        const node = this.#primary()
+
+        if (this.#match(TokenType.Percentage)) {
+            return new Percentage(node)
         }
 
         return node

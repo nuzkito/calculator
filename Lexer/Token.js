@@ -34,6 +34,10 @@ export default class Token {
         return new Token(text, TokenType.Percentage)
     }
 
+    static doublePercentage(text) {
+        return new Token(text, TokenType.DoublePercentage)
+    }
+
     static leftRoundBracket(text) {
         return new Token(text, TokenType.LeftRoundBracket)
     }
