@@ -27,7 +27,7 @@ export default class Lexer {
         if (this.#match('=')) return Token.equal(this.#previous)
         if (this.#match('+')) return Token.plus(this.#previous)
         if (this.#match('-')) return Token.minus(this.#previous)
-        if (this.#match('/')) return Token.slash(this.#previous)
+        if (this.#match('/', '÷')) return Token.slash(this.#previous)
         if (this.#match('(')) return Token.leftRoundBracket(this.#previous)
         if (this.#match(')')) return Token.rightRoundBracket(this.#previous)
         if (this.#match('\n')) return Token.newline(this.#previous)

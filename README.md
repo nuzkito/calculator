@@ -6,6 +6,8 @@ Numbers can have spaces between their digits to make them easier to read, so `10
 
 `%` after a value divides it by 100, so `10%` is `0.1` and `200 * 10%` is `20`. In sums it is still a plain number: `200 + 10%` is `200.1`.
 
+`÷` divides, the same as `/`, so `6 ÷ 3` is `2`, and a line can start with it.
+
 `%%` gives the remainder of a division, so `10 %% 3` is `1`.
 
 Each line is added to the total. Start a line with an operator (`+`, `-`, `*`, `/`, `%%` or `**`) to apply the whole line to the total with that operator instead:
