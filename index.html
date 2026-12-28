@@ -32,9 +32,74 @@ minutes * secondsPerMinute
             <div class="rows" id="rows"></div>
         </div>
         <div class="total">
+            <button class="button guide-open" id="guide-open" type="button" aria-haspopup="dialog">Guide</button>
             <span class="total-text">Total</span>
             <span class="total-result" id="total"></span>
         </div>
     </main>
+
+    <dialog class="guide" id="guide" aria-labelledby="guide-title" closedby="any">
+        <header class="guide-header">
+            <h2 id="guide-title">Guide</h2>
+            <form method="dialog"><button class="button">Close</button></form>
+        </header>
+        <!-- index.js replaces each example with its highlighted lines and their results. -->
+        <div class="guide-content" tabindex="0" role="region" aria-labelledby="guide-title">
+            <p>Write one calculation per line. Its result appears on the right as you type, and the total of all the lines is at the bottom.</p>
+            <section>
+                <h3>Operations</h3>
+                <p>Add <code>+</code>, subtract <code>-</code>, multiply <code>*</code>, divide <code>/</code> and raise to a power <code>**</code>. <code>%%</code> gives the remainder of a division. Use brackets to choose what is calculated first.</p>
+                <pre class="guide-example">(2 + 3) * 4
+7.5 / 2
+2 ** 8
+10 %% 3</pre>
+            </section>
+            <section>
+                <h3>Percentages</h3>
+                <p><code>%</code> divides the number before it by 100. To add a percentage of an amount, multiply it by that amount.</p>
+                <pre class="guide-example">200 * 10%
+200 + 200 * 10%</pre>
+            </section>
+            <section>
+                <h3>Long numbers</h3>
+                <p>Put spaces between the digits to read them better. They are shown as <code>_</code> and don’t change the number.</p>
+                <pre class="guide-example">100 000 * 2
+1 234.567 8</pre>
+            </section>
+            <section>
+                <h3>Variables</h3>
+                <p>Give a value a name with <code>=</code> and use it in the lines below. Names have only letters and digits, and start with a letter. The line that sets the value also counts in the total.</p>
+                <pre class="guide-example">price = 40
+price * 3</pre>
+            </section>
+            <section>
+                <h3>Total</h3>
+                <p>Each line is added to the total. Start a line with an operator to apply the whole line to the total with that operator instead. Lines run from top to bottom.</p>
+                <pre class="guide-example" data-total>2 + 3
+* 4
+/ 4 - 2</pre>
+            </section>
+            <section>
+                <h3>Lines that start with + or -</h3>
+                <p>Leave a space after <code>+</code> or <code>-</code> to apply the whole line with it. Without the space, it is the sign of the first number.</p>
+                <pre class="guide-example" data-total>- 10 + 2
+-10 + 2</pre>
+            </section>
+            <section>
+                <h3>Comments</h3>
+                <p>Everything after <code>#</code> is a note and is not calculated.</p>
+                <pre class="guide-example"># Monthly costs
+12 * 3 # three tickets</pre>
+            </section>
+            <section>
+                <h3>Errors</h3>
+                <p>If a line can’t be calculated, a message in red says why. That line doesn’t count in the total.</p>
+            </section>
+            <section>
+                <h3>Saving</h3>
+                <p>What you write is saved in this browser as you type, so it is still here when you come back.</p>
+            </section>
+        </div>
+    </dialog>
 </body>
 </html>

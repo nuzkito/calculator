@@ -35,18 +35,34 @@ function resultCell(result, operator) {
 }
 
 // Each line shares a grid row with its result, so they stay aligned when the line wraps.
-function render(source) {
+function calculateRows(source) {
     const tokens = new Lexer(source).tokens()
     const results = calculate(tokens)
     const cells = []
     results.joinMap((result, operator) => cells.push(resultCell(result, operator)))
 
-    document.querySelector('#rows').innerHTML = splitLines(tokens).map((line, index) => {
+    const rows = splitLines(tokens).map((line, index) => {
         const text = new SyntaxHighlighter(line).highlight()
 
         return `<div class="line">${text}</div>${cells[index] ?? '<div class="result"></div>'}`
     }).join('')
-    document.querySelector('#total').textContent = results.total()
+
+    return { rows, total: results.total() }
+}
+
+function render(source) {
+    const { rows, total } = calculateRows(source)
+
+    document.querySelector('#rows').innerHTML = rows
+    document.querySelector('#total').textContent = total
+}
+
+// The guide's examples go through the calculator, so their results are always the real ones.
+function renderGuideExample(example) {
+    const { rows, total } = calculateRows(example.textContent)
+    const totalRow = `<div class="line guide-total">Total</div><div class="result guide-total"><span class="result-value">${total}</span></div>`
+
+    example.innerHTML = 'total' in example.dataset ? rows + totalRow : rows
 }
 
 const textarea = document.querySelector('#input')
@@ -67,3 +83,8 @@ if (savedInput !== null) {
 }
 
 refresh()
+
+const guide = document.querySelector('#guide')
+
+document.querySelectorAll('.guide-example').forEach(renderGuideExample)
+document.querySelector('#guide-open').addEventListener('click', () => guide.showModal())
