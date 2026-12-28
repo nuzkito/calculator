@@ -49,24 +49,14 @@ export default class Lexer {
             return Token.percentage(this.#previous)
         }
 
-        if (this.#isDigit(this.#current)) {
-            const startPosition = this.#position
+        const number = this.#numberAt(this.#position)
 
-            this.#advanceDigits()
-
-            if (this.#peek() === '.') {
+        if (number !== '') {
+            for (let i = 0; i < number.length; i += 1) {
                 this.#advance()
-
-                if (!this.#isDigit(this.#peek())) {
-                    return Token.number(this.#source.substring(startPosition, this.#position))
-                }
-
-                this.#advanceDigits()
             }
 
-            this.#advance()
-
-            return Token.number(this.#source.substring(startPosition, this.#position))
+            return Token.number(number)
         }
 
         if (this.#isAlphabetic(this.#current)) {
@@ -137,13 +127,12 @@ export default class Lexer {
         }
     }
 
-    // Stops at the last digit of the group. Spaces are only part of the number between two digits.
-    #advanceDigits() {
-        const [digits] = this.#source.slice(this.#position + 1).match(/^(?: *[0-9])*/)
+    // The integer part is optional, so ".5" is a number. Spaces are only part of the number between its digits
+    // and around its decimal point, never before it. A point without digits after it is not part of the number.
+    #numberAt(position) {
+        const [number] = this.#source.slice(position).match(/^(?:[0-9](?: *[0-9])*(?: *\.(?: *[0-9])+)?|\.(?: *[0-9])+|)/)
 
-        for (let i = 0; i < digits.length; i += 1) {
-            this.#advance()
-        }
+        return number
     }
 
     #peek() {
