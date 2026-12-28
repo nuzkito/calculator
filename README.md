@@ -20,4 +20,6 @@ Each line is added to the total. Start a line with an operator (`+`, `-`, `*`, `
 
 Lines run from top to bottom, starting from 0. A leading `+` or `-` needs a space after it to be the operator of the line: `- 3 + 5` subtracts 8, but `-3 + 5` starts with a negative number and adds 2.
 
+The Guide button opens a guide with these features. Its examples are in `index.html`, and `index.js` calculates their results.
+
 Run the tests with `node --test` (Node.js 22.7 or later).
