@@ -33,6 +33,19 @@ test('the operand can be negative', () => {
     assert.deepEqual(execute('10\n- -3\n* -2'), { lines: [['', 10], ['-', -3], ['*', -2]], total: -26 })
 })
 
+test('+ and - without a space after them are the sign of a number', () => {
+    assert.deepEqual(execute('10\n-3 + 5\n+4\n-(4-1)'), { lines: [['', 10], ['+', 2], ['+', 4], ['+', -3]], total: 13 })
+    assert.deepEqual(execute('-3 + 5'), { lines: [['', 2]], total: 2 })
+})
+
+test('+ and - with a space after them apply to the whole line', () => {
+    assert.deepEqual(execute('10\n- 3 + 5\n  -\t1'), { lines: [['', 10], ['-', 8], ['-', 1]], total: 1 })
+})
+
+test('* and / do not need a space after them', () => {
+    assert.equal(execute('10\n*3\n/4+1').total, 6)
+})
+
 test('an operator on the first line applies to 0', () => {
     assert.deepEqual(execute('- 4-1'), { lines: [['-', 3]], total: -3 })
     assert.equal(execute('* 5\n2').total, 2)

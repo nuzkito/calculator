@@ -21,7 +21,7 @@ test('%% gives the remainder of a division', () => {
 })
 
 test('%% takes the sign of the left operand', () => {
-    assert.deepEqual(lines('x = -10 %% 3\n10 %% -3'), [-1, 1])
+    assert.deepEqual(lines('-10 %% 3\n10 %% -3'), [-1, 1])
 })
 
 test('%% binds tighter than + and -, and looser than **', () => {

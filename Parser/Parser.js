@@ -16,9 +16,11 @@ export default class Parser {
     #peek = undefined
     #symbols = []
     #tokens
+    #tokensBeforeSpace
     #position = -1
 
     constructor(tokens) {
+        this.#tokensBeforeSpace = new Set(tokens.filter((_, index) => tokens[index + 1]?.check(TokenType.Whitespace)))
         this.#tokens = this.#filterNotEvaluableTokens(tokens)
         this.#peek = this.#tokens[0]
         this.#advance()
@@ -90,10 +92,11 @@ export default class Parser {
             this.#advance()
             node = new Assignement(variable, new Operator(this.#previous), this.#expression())
             this.#addSymbol(variable.token.text)
-        } else if (this.#match(TokenType.Plus, TokenType.Minus, TokenType.Asterisk, TokenType.Slash, TokenType.DoublePercentage, TokenType.DoubleAsterisk)) {
+        } else if (this.#isLineOperator()) {
             // A leading operator applies the whole line to the total, so "- 4-1" subtracts 3.
+            this.#advance()
             node = new LineOperation(new Operator(this.#previous), this.#expression())
-        } else if (this.#check(TokenType.Variable, TokenType.Number, TokenType.LeftRoundBracket, TokenType.RightRoundBracket)) {
+        } else if (this.#check(TokenType.Variable, TokenType.Number, TokenType.Plus, TokenType.Minus, TokenType.LeftRoundBracket, TokenType.RightRoundBracket)) {
             node = this.#expression()
         }
 
@@ -102,6 +105,15 @@ export default class Parser {
         }
 
         this.#error(`Invalid "${this.#current.text}"`)
+    }
+
+    #isLineOperator() {
+        // "-3 + 5" starts with a negative number, but "- 3 + 5" subtracts the line from the total.
+        if (this.#check(TokenType.Plus, TokenType.Minus)) {
+            return this.#tokensBeforeSpace.has(this.#current)
+        }
+
+        return this.#check(TokenType.Asterisk, TokenType.Slash, TokenType.DoublePercentage, TokenType.DoubleAsterisk)
     }
 
     #addSymbol(symbol) {
