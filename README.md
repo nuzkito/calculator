@@ -4,11 +4,15 @@ Input is saved in local storage, so it can be reloaded without losing changes.
 
 Numbers can have spaces between their digits to make them easier to read, so `100 000` is `100000` and `1 234.567 8` is `1234.5678`. The editor shows those spaces as `_`, but the text keeps the spaces.
 
+`x` multiplies, the same as `*`, so `2 x 3` and `2x3` are `6`, and a line can start with it. Names can still contain an `x`, and a variable can be called `x`: after a value it is always the multiplication (`x x 2` is `x * 2`), and at the start of a line it is the variable once it has a value.
+
 `%` after a value divides it by 100, so `10%` is `0.1` and `200 * 10%` is `20`. In sums it is still a plain number: `200 + 10%` is `200.1`.
 
 `÷` divides, the same as `/`, so `6 ÷ 3` is `2`, and a line can start with it.
 
 `%%` gives the remainder of a division, so `10 %% 3` is `1`.
+
+Characters that the calculator doesn't recognize, such as `$` or `,`, are shown in red with a squiggly underline.
 
 Each line is added to the total. Start a line with an operator (`+`, `-`, `*`, `/`, `%%` or `**`) to apply the whole line to the total with that operator instead:
 
