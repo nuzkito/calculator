@@ -8,6 +8,8 @@ Numbers can have spaces between their digits to make them easier to read, so `10
 
 `%%` gives the remainder of a division, so `10 %% 3` is `1`.
 
+Characters that the calculator doesn't recognize, such as `$` or `,`, are shown in red with a squiggly underline.
+
 Each line is added to the total. Start a line with an operator (`+`, `-`, `*`, `/`, `%%` or `**`) to apply the whole line to the total with that operator instead:
 
 ```

@@ -14,8 +14,9 @@ export default class SyntaxHighlighter {
             if (this.#isNumber(token)) return this.#number(token)
             if (this.#isRoundBracket(token)) return this.#roundBracket(token)
             if (this.#isOperator(token)) return this.#operator(token)
+            if (this.#isUnknown(token)) return this.#unknown(token)
 
-            return this.#default(token)
+            return this.#escape(token.text)
         }).join('')
     }
 
@@ -37,6 +38,10 @@ export default class SyntaxHighlighter {
 
     #isOperator(token) {
         return token.check(TokenType.Equal, TokenType.Plus, TokenType.Minus, TokenType.Asterisk, TokenType.DoubleAsterisk, TokenType.Slash, TokenType.Percentage, TokenType.DoublePercentage)
+    }
+
+    #isUnknown(token) {
+        return token.check(TokenType.Unknown)
     }
 
     #comment(token) {
@@ -62,7 +67,7 @@ export default class SyntaxHighlighter {
         return `<span class="token-operator">${this.#escape(token.text)}</span>`
     }
 
-    #default(token) {
+    #unknown(token) {
         return `<span class="token-unknown">${this.#escape(token.text)}</span>`
     }
 

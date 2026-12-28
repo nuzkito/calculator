@@ -101,9 +101,18 @@ export default class Lexer {
             return Token.comment(this.#source.substring(startPosition, this.#position))
         }
 
-        this.#advance()
+        return this.#unknown()
+    }
 
-        return Token.unknown(this.#previous)
+    #unknown() {
+        // Characters such as emojis take two positions in the string. Splitting them would break the character.
+        const text = String.fromCodePoint(this.#source.codePointAt(this.#position))
+
+        for (let i = 0; i < text.length; i += 1) {
+            this.#advance()
+        }
+
+        return Token.unknown(text)
     }
 
     #match(...chars) {
