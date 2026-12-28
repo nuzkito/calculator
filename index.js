@@ -21,13 +21,21 @@ function highlightSyntax() {
 }
 
 const textarea = document.querySelector('#input')
-textarea.addEventListener('keyup', () => localStorage.setItem('input', textarea.value))
-textarea.addEventListener('keydown', () => setTimeout(() => calculate(textarea.value)))
-textarea.addEventListener('keydown', () => setTimeout(highlightSyntax))
+const savedInput = localStorage.getItem('input')
 
-if (localStorage.getItem('input')) {
-    textarea.value = localStorage.getItem('input')
+function refresh() {
+    calculate(textarea.value)
+    highlightSyntax()
 }
 
-calculate(textarea.value)
-highlightSyntax()
+textarea.addEventListener('input', () => {
+    localStorage.setItem('input', textarea.value)
+    refresh()
+})
+
+// An empty string is a valid saved value: only first-time visitors get the sample.
+if (savedInput !== null) {
+    textarea.value = savedInput
+}
+
+refresh()
