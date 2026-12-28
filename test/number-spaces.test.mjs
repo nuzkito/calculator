@@ -40,3 +40,24 @@ test('only spaces inside numbers are marked in the highlighted text', () => {
     ))
     assert.doesNotMatch(highlight('10 * 2 # 10 000'), /digit-space/)
 })
+
+test('underscores between digits are ignored', () => {
+    assert.deepEqual(lines('10 000\n10_000\n10000'), [10000, 10000, 10000])
+    assert.deepEqual(lines('1_000 000\n1__000\n1_234.567_8\n.000_5'), [1000000, 1000, 1234.5678, 0.0005])
+})
+
+test('numbers with underscores work in operations', () => {
+    assert.deepEqual(lines('1_000 + 2_000 * 3\n-1_000\n1_000%\n2x1_000\n1_000x2'), [7000, -1000, 10, 2000, 2000])
+})
+
+test('underscores are only part of a number between its digits', () => {
+    assert.deepEqual(lines('_000 = 1\n_000 + 1\n10 _000\n10_\n1_.5\n1._5'), [
+        1, 2, 'Invalid "_000"', 'Invalid "_"', 'Invalid "_"', 'Invalid "."',
+    ])
+})
+
+test('typed underscores are highlighted as part of the number', () => {
+    const highlight = source => new SyntaxHighlighter(new Lexer(source).tokens()).highlight()
+
+    assert.ok(highlight('10_000').startsWith('<span class="token-number">10_000</span>'))
+})

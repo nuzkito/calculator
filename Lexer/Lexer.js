@@ -182,16 +182,18 @@ export default class Lexer {
     }
 
     // The integer part is optional, so ".5" is a number. Spaces are only part of the number between its digits
-    // and around its decimal point, never before it. A point without digits after it is not part of the number.
+    // and around its decimal point, never before it. Underscores are only part of the number between its digits.
+    // A point without digits after it is not part of the number.
     #numberAt(position) {
-        const [number] = this.#source.slice(position).match(/^(?:[0-9](?: *[0-9])*(?: *\.(?: *[0-9])+)?|\.(?: *[0-9])+|)/)
+        const [number] = this.#source.slice(position).match(/^(?:[0-9](?:(?: *|_+)[0-9])*(?: *\. *[0-9](?:(?: *|_+)[0-9])*)?|\. *[0-9](?:(?: *|_+)[0-9])*|)/)
 
         return number
     }
 
+    // A name starts with a letter or an underscore, and can have digits after it.
     // An accented letter can be a single character, or a plain letter followed by combining marks.
     #nameAt(position) {
-        const [name] = this.#source.slice(position).match(/^(?:\p{Script=Latin}\p{M}*[0-9]*)*/u)
+        const [name] = this.#source.slice(position).match(/^(?:(?:\p{Script=Latin}\p{M}*|_)[0-9]*)*/u)
 
         return name
     }

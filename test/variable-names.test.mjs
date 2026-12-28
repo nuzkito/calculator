@@ -43,9 +43,26 @@ test('an accented letter is the same with a combining accent', () => {
     assert.deepEqual(names(decomposed), [decomposed])
 })
 
-test('names still have only letters and digits, and start with a letter', () => {
+test('names can have underscores', () => {
+    assert.deepEqual(lines('total_anual = 12\ntotal_anual / 12'), [12, 1])
+    assert.deepEqual(names('a_1 a1_b a__b a_ ñ_á'), ['a_1', 'a1_b', 'a__b', 'a_', 'ñ_á'])
+    assert.deepEqual(lines('total = 1\ntotal_anual'), [1, '"total_anual" is not defined.'])
+})
+
+test('names can start with an underscore', () => {
+    assert.deepEqual(lines('_total = 12\n_total / 12\n2x_total\n_total x _total'), [12, 1, 24, 144])
+    assert.deepEqual(names('_a __a _1 _ _ñ'), ['_a', '__a', '_1', '_', '_ñ'])
+    assert.deepEqual(lines('total = 1\n_total'), [1, '"_total" is not defined.'])
+})
+
+test('names can have an x next to an underscore', () => {
+    assert.deepEqual(lines('x_1 = 2\ntax_x = 3\nx_1 + 1\nx_1 x tax_x\n2xtax_x'), [2, 3, 3, 6, 6])
+    assert.deepEqual(lines('x3_a = 2\nx3_a + 1'), [2, 3])
+})
+
+test('names still have only letters, digits and underscores, and start with a letter or an underscore', () => {
     assert.deepEqual(lines('€ = 1\n\u0301 = 1'), ['Invalid "€"', 'Invalid "\u0301"'])
-    assert.deepEqual(names('ñ_a π 2ñ'), ['ñ', 'a', 'ñ'])
+    assert.deepEqual(names('ñ-a π 2ñ'), ['ñ', 'a', 'ñ'])
 })
 
 test('× and ÷ are not letters', () => {

@@ -4,6 +4,6 @@ export default class NumericValue {
     }
 
     value() {
-        return parseFloat(this.token.text.replaceAll(' ', ''))
+        return parseFloat(this.token.text.replace(/[ _]/g, ''))
     }
 }
