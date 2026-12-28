@@ -21,7 +21,8 @@ test('invalid characters are escaped', () => {
 
 test('a dot is only marked when it is not part of a number', () => {
     assert.deepEqual(invalidCharacters('1.5'), [])
-    assert.deepEqual(invalidCharacters('.5'), ['.'])
+    assert.deepEqual(invalidCharacters('.5'), [])
+    assert.deepEqual(invalidCharacters('5.'), ['.'])
 })
 
 test('valid lines, spaces and comments have nothing marked', () => {
