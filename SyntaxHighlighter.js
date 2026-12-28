@@ -48,7 +48,10 @@ export default class SyntaxHighlighter {
     }
 
     #number(token) {
-        return `<span class="token-number">${this.#escape(token.text)}</span>`
+        // The space stays in the text, so the line wraps like the editor. The underscore is drawn over it with CSS.
+        const text = this.#escape(token.text).replaceAll(' ', '<span class="digit-space"> </span>')
+
+        return `<span class="token-number">${text}</span>`
     }
 
     #roundBracket(token) {

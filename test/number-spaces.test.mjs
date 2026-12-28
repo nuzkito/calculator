@@ -32,8 +32,11 @@ test('a name followed by a number is still an error', () => {
     assert.deepEqual(lines('x = 1\nx 000'), [1, 'Invalid "000"'])
 })
 
-test('spaces are kept in the highlighted text', () => {
+test('only spaces inside numbers are marked in the highlighted text', () => {
     const highlight = source => new SyntaxHighlighter(new Lexer(source).tokens()).highlight()
 
-    assert.match(highlight('1 00 000 + 2'), /^<span class="token-number">1 00 000<\/span><span class="token-unknown"> <\/span>/)
+    assert.ok(highlight('10 000 * 2').startsWith(
+        '<span class="token-number">10<span class="digit-space"> </span>000</span><span class="token-unknown"> </span>'
+    ))
+    assert.doesNotMatch(highlight('10 * 2 # 10 000'), /digit-space/)
 })

@@ -200,6 +200,8 @@ body {
 .token-comment { color: var(--text-comment); }
 .token-variable { color: var(--text-variable); }
 .token-number { color: var(--text-number); }
+.digit-space { position: relative; }
+.digit-space::before { content: "_"; position: absolute; left: 0; }
 .token-bracket { color: var(--text-bracket); }
 .token-operator { color: var(--text-operator); }
 .token-unknown { color: var(--text-error); }
