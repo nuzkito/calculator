@@ -2,7 +2,7 @@ This editor can perform arithmetic operations. Also support variables.
 
 Input is saved in local storage, so it can be reloaded without losing changes.
 
-Variable names have letters and digits, and start with a letter. Any letter of the Latin alphabet is valid, including accented ones such as `ñ`, `á` or `ü`.
+Variable names have letters, digits and underscores, and start with a letter, such as `total_anual`. Any letter of the Latin alphabet is valid, including accented ones such as `ñ`, `á` or `ü`.
 
 Numbers can have spaces between their digits to make them easier to read, so `100 000` is `100000` and `1 234.567 8` is `1234.5678`. The editor shows those spaces as `_`, but the text keeps the spaces. The zero before a decimal point is optional, so `.5` is `0.5`. The point can also have spaces around it, so `10 .5` is `10.5`.
 

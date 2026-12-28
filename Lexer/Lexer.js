@@ -189,9 +189,10 @@ export default class Lexer {
         return number
     }
 
+    // Digits and underscores can go after the first letter.
     // An accented letter can be a single character, or a plain letter followed by combining marks.
     #nameAt(position) {
-        const [name] = this.#source.slice(position).match(/^(?:\p{Script=Latin}\p{M}*[0-9]*)*/u)
+        const [name] = this.#source.slice(position).match(/^(?:\p{Script=Latin}\p{M}*[0-9_]*)*/u)
 
         return name
     }
