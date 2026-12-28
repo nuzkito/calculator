@@ -36,7 +36,7 @@ test('only spaces inside numbers are marked in the highlighted text', () => {
     const highlight = source => new SyntaxHighlighter(new Lexer(source).tokens()).highlight()
 
     assert.ok(highlight('10 000 * 2').startsWith(
-        '<span class="token-number">10<span class="digit-space"> </span>000</span><span class="token-unknown"> </span>'
+        '<span class="token-number">10<span class="digit-space"> </span>000</span> <span class="token-operator">*</span>'
     ))
     assert.doesNotMatch(highlight('10 * 2 # 10 000'), /digit-space/)
 })
