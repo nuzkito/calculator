@@ -4,6 +4,7 @@ import BinaryOperation from '../Parser/Tree/BinaryOperation.js'
 import EmptyStatement from '../Parser/Tree/EmptyStatement.js'
 import InvalidStatement from '../Parser/Tree/InvalidStatement.js'
 import NumericValue from '../Parser/Tree/NumericValue.js'
+import Percentage from '../Parser/Tree/Percentage.js'
 import UnaryOperation from '../Parser/Tree/UnaryOperation.js'
 import Variable from '../Parser/Tree/Variable.js'
 import Results from './Results.js'
@@ -54,6 +55,10 @@ export default class Interpreter {
             return this.#evaluateUnaryOperation(node)
         }
 
+        if (node instanceof Percentage) {
+            return this.#evaluateExpression(node.operand) / 100
+        }
+
         if (node instanceof Variable) {
             return this.#evaluateVariable(node)
         }
@@ -81,10 +86,6 @@ export default class Interpreter {
 
         if (node.operator.token.kind === TokenType.Slash) {
             return leftOperandValue / rightOperandValue
-        }
-
-        if (node.operator.token.kind === TokenType.Percentage) {
-            return leftOperandValue % rightOperandValue
         }
 
         if (node.operator.token.kind === TokenType.DoubleAsterisk) {
