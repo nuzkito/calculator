@@ -3,7 +3,8 @@ const CACHE = 'calculator'
 // Every file the calculator needs, so it works offline after the first visit.
 const FILES = [
     './',
-    'favicon.png',
+    'apple-touch-icon.png',
+    'favicon.ico',
     'favicon.svg',
     'calculadora.css',
     'index.js',
