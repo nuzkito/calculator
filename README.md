@@ -2,7 +2,7 @@ This editor can perform arithmetic operations. Also support variables.
 
 Input is saved in local storage, so it can be reloaded without losing changes.
 
-Each tab is a separate calculation, with its own lines, variables and total. Closing a tab deletes its text, so it asks first unless the tab is empty.
+Each tab is a separate calculation, with its own lines, variables and total. Double-click or double-tap a tab to rename it, or press F2 when it has the focus; an empty name brings back the default one. Closing a tab deletes its text, so it asks first unless the tab is empty.
 
 Variable names have letters, digits and underscores, and start with a letter or an underscore, such as `total_anual` or `_total`. Any letter of the Latin alphabet is valid, including accented ones such as `ñ`, `á` or `ü`.
 

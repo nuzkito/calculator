@@ -60,3 +60,19 @@ test('the last tab is not closed', () => {
 test('the first tab is active when the saved one is missing', () => {
     assert.equal(open(9, 1, 2).active.number, 1)
 })
+
+test('a tab keeps its new name when it is restored', () => {
+    const tabs = open(1, 1, 2)
+    tabs.rename(tabs.active, ' Rent ')
+    const restored = Tabs.load(JSON.stringify(tabs), null, 'sample')
+
+    assert.deepEqual(restored.map(Tabs.nameOf), ['Rent', 'Tab 2'])
+})
+
+test('a tab with an empty name gets its default one back', () => {
+    const tabs = open(1, 1)
+    tabs.rename(tabs.active, 'Rent')
+    tabs.rename(tabs.active, '  ')
+
+    assert.equal(Tabs.nameOf(tabs.active), 'Tab 1')
+})
