@@ -1,4 +1,4 @@
-// Each tab is { number, text }. The number names the tab and never repeats among the open ones.
+// Each tab is { number, name, text }. The number never repeats among the open tabs, and names those without a name.
 export default class Tabs {
     #tabs
     #active
@@ -18,6 +18,14 @@ export default class Tabs {
         return new Tabs({ tabs: [{ number: 1, text: savedInput ?? sample }], active: 1 })
     }
 
+    static defaultName({ number }) {
+        return `Tab ${number}`
+    }
+
+    static nameOf(tab) {
+        return tab.name ?? Tabs.defaultName(tab)
+    }
+
     get active() {
         return this.#active
     }
@@ -32,6 +40,11 @@ export default class Tabs {
 
     write(text) {
         this.#active.text = text
+    }
+
+    // Without a name, the tab gets its default one back.
+    rename(tab, name) {
+        tab.name = name.trim() || undefined
     }
 
     select(tab) {

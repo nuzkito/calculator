@@ -68,6 +68,7 @@ function renderGuideExample(example) {
 
 const textarea = document.querySelector('#input')
 const tabsList = document.querySelector('#tabs')
+const DOUBLE_CLICK_TIME = 500
 const tabAdd = document.querySelector('#tab-add')
 let tabs = Tabs.load(localStorage.getItem('tabs'), localStorage.getItem('input'), textarea.value)
 
@@ -86,32 +87,98 @@ function button(className, text, onClick) {
 }
 
 function tabItem(tab) {
-    const name = `Tab ${tab.number}`
     const item = document.createElement('li')
-    const select = button('tab-select', name, () => {
+    let lastClick = -Infinity
+
+    // Not every touch browser sends `dblclick`, so the second click is detected here.
+    const select = button('tab-select', '', ({ timeStamp }) => {
+        if (timeStamp - lastClick < DOUBLE_CLICK_TIME) {
+            renameTab(tab, item)
+            return
+        }
+
+        lastClick = timeStamp
         tabs.select(tab)
         save()
-        showTabs()
+        showActiveTab()
+    })
+
+    select.addEventListener('keydown', ({ key }) => {
+        if (key === 'F2') {
+            renameTab(tab, item)
+        }
     })
 
     item.className = 'tab'
     item.append(select)
 
-    if (tab === tabs.active) {
-        select.setAttribute('aria-current', 'true')
+    if (tabs.size > 1) {
+        item.append(button('tabs-button', '×', () => closeTab(tab)))
     }
 
-    if (tabs.size > 1) {
-        const close = button('tabs-button', '×', () => closeTab(tab, name))
-        close.ariaLabel = close.title = `Close ${name}`
-        item.append(close)
-    }
+    showTabName(tab, item)
 
     return item
 }
 
-function closeTab(tab, name) {
-    if (tab.text.trim() !== '' && !confirm(`Close ${name}? What it contains will be deleted.`)) {
+function showTabName(tab, item) {
+    const name = Tabs.nameOf(tab)
+    const [select, close] = item.querySelectorAll('button')
+    select.textContent = select.title = name
+
+    if (close) {
+        close.ariaLabel = close.title = `Close ${name}`
+    }
+}
+
+// The field lies over the name, which follows what is typed to give the tab its width.
+function renameTab(tab, item) {
+    const select = item.querySelector('.tab-select')
+    const previousFocus = document.activeElement
+    const input = document.createElement('input')
+    input.className = 'tab-name'
+    input.ariaLabel = 'Tab name'
+    input.placeholder = Tabs.defaultName(tab)
+    input.value = Tabs.nameOf(tab)
+
+    // Removing the field also takes its focus away, which must not finish twice.
+    let finished = false
+
+    function finish(keep) {
+        if (finished) {
+            return
+        }
+
+        finished = true
+
+        if (keep) {
+            tabs.rename(tab, input.value)
+            save()
+        }
+
+        input.remove()
+        showTabName(tab, item)
+    }
+
+    input.addEventListener('input', () => {
+        select.textContent = input.value || input.placeholder
+        item.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    })
+    input.addEventListener('blur', () => finish(true))
+    input.addEventListener('keydown', ({ key, isComposing }) => {
+        if (!isComposing && (key === 'Enter' || key === 'Escape')) {
+            finish(key === 'Enter')
+            previousFocus.focus()
+        }
+    })
+
+    item.append(input)
+    input.focus()
+    input.select()
+}
+
+function closeTab(tab) {
+    if (tab.text.trim() !== '' && !confirm(`Close ${Tabs.nameOf(tab)}? What it contains will be deleted.`)) {
         return
     }
 
@@ -123,13 +190,24 @@ function closeTab(tab, name) {
 function showTabs() {
     const hadFocus = tabsList.contains(document.activeElement)
     tabsList.replaceChildren(...tabs.map(tabItem))
-
-    const active = tabsList.querySelector('[aria-current]')
-    active.parentElement.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    showActiveTab()
 
     if (hadFocus) {
-        active.focus()
+        tabsList.querySelector('[aria-current="true"]').focus()
     }
+}
+
+// Keeps the elements of the tabs, so a second click still finds the one of the first.
+function showActiveTab() {
+    tabs.map((tab, index) => {
+        const item = tabsList.children[index]
+        const isActive = tab === tabs.active
+        item.querySelector('.tab-select').setAttribute('aria-current', isActive)
+
+        if (isActive) {
+            item.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+        }
+    })
 
     // Setting the same text again would move the cursor.
     if (textarea.value !== tabs.active.text) {
@@ -152,8 +230,12 @@ tabAdd.addEventListener('click', () => {
     textarea.focus()
 })
 
-// Clicking a tab leaves the focus in the editor, so you can keep typing.
-tabsList.addEventListener('mousedown', event => event.preventDefault())
+// Clicking a tab leaves the focus in the editor, so you can keep typing. While renaming, the field has to lose it to finish.
+tabsList.addEventListener('mousedown', event => {
+    if (!tabsList.querySelector('.tab-name')) {
+        event.preventDefault()
+    }
+})
 
 // All the tabs are saved together, so without this another window would overwrite them with its old copy.
 window.addEventListener('storage', ({ key, newValue }) => {
