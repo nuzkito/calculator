@@ -6,6 +6,7 @@ const FILES = [
     'calculadora.css',
     'index.js',
     'SyntaxHighlighter.js',
+    'Tabs.js',
     'Interpreter/Interpreter.js',
     'Interpreter/Results.js',
     'Interpreter/operate.js',

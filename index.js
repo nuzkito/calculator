@@ -3,6 +3,7 @@ import Lexer from './Lexer/Lexer.js'
 import TokenType from './Lexer/TokenType.js'
 import Parser from './Parser/Parser.js'
 import SyntaxHighlighter from './SyntaxHighlighter.js'
+import Tabs from './Tabs.js'
 
 function calculate(tokens) {
     const parser = new Parser(tokens)
@@ -66,23 +67,103 @@ function renderGuideExample(example) {
 }
 
 const textarea = document.querySelector('#input')
-const savedInput = localStorage.getItem('input')
+const tabsList = document.querySelector('#tabs')
+const tabAdd = document.querySelector('#tab-add')
+let tabs = Tabs.load(localStorage.getItem('tabs'), localStorage.getItem('input'), textarea.value)
 
-function refresh() {
+function save() {
+    localStorage.setItem('tabs', JSON.stringify(tabs))
+}
+
+function button(className, text, onClick) {
+    const element = document.createElement('button')
+    element.type = 'button'
+    element.className = className
+    element.textContent = text
+    element.addEventListener('click', onClick)
+
+    return element
+}
+
+function tabItem(tab) {
+    const name = `Tab ${tab.number}`
+    const item = document.createElement('li')
+    const select = button('tab-select', name, () => {
+        tabs.select(tab)
+        save()
+        showTabs()
+    })
+
+    item.className = 'tab'
+    item.append(select)
+
+    if (tab === tabs.active) {
+        select.setAttribute('aria-current', 'true')
+    }
+
+    if (tabs.size > 1) {
+        const close = button('tabs-button', '×', () => closeTab(tab, name))
+        close.ariaLabel = close.title = `Close ${name}`
+        item.append(close)
+    }
+
+    return item
+}
+
+function closeTab(tab, name) {
+    if (tab.text.trim() !== '' && !confirm(`Close ${name}? What it contains will be deleted.`)) {
+        return
+    }
+
+    tabs.close(tab)
+    save()
+    showTabs()
+}
+
+function showTabs() {
+    const hadFocus = tabsList.contains(document.activeElement)
+    tabsList.replaceChildren(...tabs.map(tabItem))
+
+    const active = tabsList.querySelector('[aria-current]')
+    active.parentElement.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+
+    if (hadFocus) {
+        active.focus()
+    }
+
+    // Setting the same text again would move the cursor.
+    if (textarea.value !== tabs.active.text) {
+        textarea.value = tabs.active.text
+    }
+
     render(textarea.value)
 }
 
 textarea.addEventListener('input', () => {
-    localStorage.setItem('input', textarea.value)
-    refresh()
+    tabs.write(textarea.value)
+    save()
+    render(textarea.value)
 })
 
-// An empty string is a valid saved value: only first-time visitors get the sample.
-if (savedInput !== null) {
-    textarea.value = savedInput
-}
+tabAdd.addEventListener('click', () => {
+    tabs.add()
+    save()
+    showTabs()
+    textarea.focus()
+})
 
-refresh()
+// Clicking a tab leaves the focus in the editor, so you can keep typing.
+tabsList.addEventListener('mousedown', event => event.preventDefault())
+
+// All the tabs are saved together, so without this another window would overwrite them with its old copy.
+window.addEventListener('storage', ({ key, newValue }) => {
+    if (key === 'tabs' && newValue !== null) {
+        tabs = new Tabs({ ...JSON.parse(newValue), active: tabs.active.number })
+        showTabs()
+    }
+})
+
+showTabs()
 
 const guide = document.querySelector('#guide')
 

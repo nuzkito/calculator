@@ -10,6 +10,10 @@
 </head>
 <body>
     <main class="sheet">
+        <div class="tabs">
+            <ul class="tabs-list" id="tabs" aria-label="Tabs"></ul>
+            <button class="tabs-button" id="tab-add" type="button" aria-label="New tab" title="New tab">+</button>
+        </div>
         <div class="lines">
             <textarea class="editor" id="input" aria-label="Calculations" autofocus spellcheck="false">
 # This editor can perform arithmetic operations
@@ -93,6 +97,10 @@ price * 3</pre>
                 <p>Everything after <code>#</code> is a note and is not calculated.</p>
                 <pre class="guide-example"># Monthly costs
 12 * 3 # three tickets</pre>
+            </section>
+            <section>
+                <h3>Tabs</h3>
+                <p>Use <code>+</code> at the top to open another tab. Each tab has its own lines, variables and total. Closing a tab with <code>×</code> deletes what it contains.</p>
             </section>
             <section>
                 <h3>Errors</h3>
