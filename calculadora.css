@@ -4,6 +4,7 @@
     --gutter: clamp(0.75rem, 3vw, 1.5rem);
     --page-margin: clamp(0.75rem, 8vh, 5rem);
     --total-height: 4rem;
+    --tabs-height: 2.75rem;
 
     /* Every text color keeps a contrast of at least 4.5:1 on the surfaces it is used on. */
     --page: #e9edf2;
@@ -26,7 +27,8 @@
 }
 
 html {
-    /* Keeps the line being edited clear of the sticky total. */
+    /* Keeps the line being edited clear of the sticky tabs and total. */
+    scroll-padding-top: calc(var(--tabs-height) + var(--line-height));
     scroll-padding-bottom: calc(var(--total-height) + var(--line-height));
 }
 
@@ -57,6 +59,80 @@ body {
     border-color: var(--focus);
 }
 
+.tabs {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    height: var(--tabs-height);
+    background-color: var(--page);
+    border-bottom: 1px solid var(--border);
+    border-radius: 0.75rem 0.75rem 0 0;
+}
+
+.tabs-list {
+    display: flex;
+    min-width: 0;
+    /* Covers the border below, so the active tab joins its lines. */
+    margin: 0 0 -1px;
+    padding: 0;
+    overflow-x: auto;
+    border-top-left-radius: inherit;
+    list-style: none;
+    scrollbar-width: none;
+}
+
+.tab {
+    flex: none;
+    display: flex;
+    align-items: center;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+
+.tab:has([aria-current]) {
+    background-color: var(--surface);
+    border-bottom-color: var(--surface);
+}
+
+.tab-select, .tabs-button {
+    height: 100%;
+    padding: 0 0.75rem;
+    background-color: transparent;
+    border: 0;
+    color: var(--text-comment);
+    font: inherit;
+    cursor: pointer;
+}
+
+.tab-select {
+    padding-inline: var(--gutter);
+}
+
+.tab-select:not(:last-child) {
+    padding-right: 0.25rem;
+}
+
+.tab-select[aria-current] {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.tabs-button {
+    flex: none;
+    min-width: 2.5rem;
+}
+
+.tab-select:hover, .tabs-button:hover {
+    color: var(--focus);
+}
+
+.tab-select:focus-visible, .tabs-button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -4px;
+    border-radius: 0.5rem;
+}
+
 .lines {
     position: relative;
     flex: 1;
@@ -74,7 +150,6 @@ body {
     grid-column: 2 / 3;
     background-color: var(--surface-results);
     border-left: 1px solid var(--border);
-    border-top-right-radius: 0.75rem;
 }
 
 .rows {
