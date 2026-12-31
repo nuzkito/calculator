@@ -32,4 +32,6 @@ Lines run from top to bottom, starting from 0. A leading `+` or `-` needs a spac
 
 The Guide button opens a guide with these features. Its examples are in `index.html`, and `index.js` calculates their results.
 
+After the first visit the calculator works offline. The service worker in `sw.js` stores its files and uses them when the network fails. When you add or remove a file that the page uses, update the list in `sw.js`; a test checks it.
+
 Run the tests with `node --test` (Node.js 22.7 or later).

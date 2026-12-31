@@ -169,3 +169,6 @@ const guide = document.querySelector('#guide')
 
 document.querySelectorAll('.guide-example').forEach(renderGuideExample)
 document.querySelector('#guide-open').addEventListener('click', () => guide.showModal())
+
+// Browsers only offer service workers over HTTPS or on localhost.
+navigator.serviceWorker?.register('sw.js')
